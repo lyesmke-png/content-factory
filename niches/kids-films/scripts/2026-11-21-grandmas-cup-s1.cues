@@ -14,6 +14,13 @@
 # stalled video after that. Splitting a long beat across stills costs ~5.7
 # minutes of generation each, which is the cheapest quality in this pipeline.
 #
+# shot2b is shot2 again, pushed in. Samsam's whispered "one small touch" is
+# heard over the CUP, not over his face. That started as a workaround - a
+# character reaching for an object merges with the object on this model,
+# four times out of four - but it is the better cut: we look at what tempts
+# him while he talks himself into it, and his face is not shown twice in a
+# row. A reused still with a different move is a cut-in, not a repeat.
+#
 # The two silences are the only ones in the scene and both do work:
 #   ~0.9 before "I don't know" is the flinch - he is deciding.
 #   ~1.1 before "I dropped it" is him taking the lie back. The pause IS the
@@ -23,7 +30,7 @@
 shot1	in	2.4	01-noor.mp3
 shot2	right	2.0	02-noor.mp3
 shot3	in	2.4	03-samsam.mp3
-shot3b	in	2.4	04-samsam.mp3
+shot2b	in	2.4	04-samsam.mp3
 shot4	out	2.4	-
 shot5a	in	2.4	05-noor.mp3
 shot5	in	2.4	~0.9,06-samsam.mp3
