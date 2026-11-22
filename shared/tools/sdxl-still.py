@@ -44,20 +44,39 @@ def node(ct, inp):
     return {"class_type": ct, "inputs": inp}
 
 
-def build(pos, neg, w, h, steps, cfg, seed, prefix):
-    return {
+def build(pos, neg, w, h, steps, cfg, seed, prefix, ref="", denoise=1.0):
+    # `ref` is the character sheet, and it is the whole point of this path.
+    # The model has no memory between shots: given the same sentence twice it
+    # invents a different cat, which is what makes the first cut unpublishable
+    # as a series. IPAdapter is the proper fix and needs a custom node the
+    # owner has to approve installing. img2img needs nothing that is not
+    # already here: start the sampler from the approved picture instead of
+    # from noise, and spend only part of the schedule moving away from it.
+    # Weaker than IPAdapter - the pose and framing come along with the
+    # identity - but it is available today and it is measurable.
+    latent = (node("VAEEncode", {"pixels": ["20", 0], "vae": ["1", 2]}) if ref
+              else node("EmptyLatentImage", {"width": w, "height": h,
+                                             "batch_size": 1}))
+    g = {
         "1": node("CheckpointLoaderSimple", {"ckpt_name": CKPT}),
         "4": node("CLIPTextEncode", {"clip": ["1", 1], "text": pos}),
         "5": node("CLIPTextEncode", {"clip": ["1", 1], "text": neg}),
-        "6": node("EmptyLatentImage", {"width": w, "height": h, "batch_size": 1}),
+        "6": latent,
         "7": node("KSampler", {"model": ["1", 0], "positive": ["4", 0],
                                "negative": ["5", 0], "latent_image": ["6", 0],
                                "seed": seed, "steps": steps, "cfg": cfg,
                                "sampler_name": "dpmpp_2m", "scheduler": "karras",
-                               "denoise": 1.0}),
+                               "denoise": denoise}),
         "8": node("VAEDecode", {"samples": ["7", 0], "vae": ["1", 2]}),
         "9": node("SaveImage", {"images": ["8", 0], "filename_prefix": prefix}),
     }
+    if ref:
+        g["20"] = node("LoadImage", {"image": ref, "upload": "image"})
+        g["21"] = node("ImageScale", {"image": ["20", 0], "width": w,
+                                      "height": h, "upscale_method": "lanczos",
+                                      "crop": "center"})
+        g["6"]["inputs"]["pixels"] = ["21", 0]
+    return g
 
 
 def main():
@@ -69,11 +88,18 @@ def main():
     ap.add_argument("--steps", type=int, default=25)
     ap.add_argument("--cfg", type=float, default=7.0)
     ap.add_argument("--seed", type=int, default=20261122)
+    ap.add_argument("--ref", default="",
+                    help="filename in ComfyUI/input: the approved picture of "
+                         "the character, used as the sampler's starting point")
+    ap.add_argument("--denoise", type=float, default=1.0,
+                    help="with --ref: how far to travel from it. 1.0 ignores "
+                         "it entirely, 0.3 barely changes it. The usable band "
+                         "has to be measured per character, not guessed.")
     a = ap.parse_args()
 
     neg = (a.avoid + ", " + NEG) if a.avoid else NEG
     wf = build(STYLE + ", " + ENV + ", " + a.prompt, neg, a.size, a.size,
-               a.steps, a.cfg, a.seed, a.out)
+               a.steps, a.cfg, a.seed, a.out, a.ref, a.denoise)
     t0 = time.time()
     pid = wan_still.post("/prompt", {"prompt": wf})["prompt_id"]
     print("submitted", pid, flush=True)
