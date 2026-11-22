@@ -45,3 +45,20 @@ extreme close up of the face of a small round grey kitten wearing a small narrow
 close up of a small round grey kitten wearing a small narrow crimson red scarf, scarlet red, lifting its head to face the camera, big dark glossy eyes, calm hopeful expression	yellow, yellow scarf, orange scarf, pink scarf
 close up of a small round grey kitten wearing a small narrow crimson red scarf, scarlet red, eyes gently closed, a small calm smile, head tilted slightly upward, warm light on its face	yellow, yellow scarf, orange scarf, pink scarf, rabbit, second character, hands
 close up from above of a single blue ceramic cup lying tipped over on its side on a light wooden floor, its curved handle lying separately beside it, smooth rounded edges, soft daylight	orange, sharp shards, broken glass, yellow, eyes, face, smile, creature, character, cat, paw
+
+# ADDED after the first timed cut. Three shots the scene turned out to need:
+#
+# shot3b - Samsam's paw reaching for the cup. The reach was a clause inside
+#   shot 3's prompt and the model mostly ignored it; as its own frame it is
+#   one object and one action, which is the only shape this model renders.
+#
+# shot5a - NOOR'S FACE. She had none in the whole scene, only paws in shot 1.
+#   The audience was asked to care about her cup without ever seeing her, and
+#   her one question in shot 5 played over the cat's face.
+#
+# shot5c - Samsam looking up, mouth open, as he admits it. The confession had
+#   been playing over the same lowered-eyes still as the lie, so the picture
+#   said nothing had changed at the exact moment everything does.
+extreme close up of the face of a small white rabbit wearing a bright yellow raincoat with the hood down, lemon yellow collar, big dark glossy eyes wide open, worried searching expression, soft daylight	red, red scarf, cat, kitten, grey fur
+close up of one small grey paw reaching across a light wooden table toward a blue ceramic cup with rounded edges, soft daylight	yellow, pink, face, eyes, whole animal, broken glass, sharp shards
+extreme close up of the face of a small round grey kitten wearing a small narrow crimson red scarf, scarlet red, big dark glossy eyes looking up at the camera, mouth slightly open as if speaking, gentle soft warm light	yellow, yellow scarf, orange scarf, pink scarf, crying, dark, scary

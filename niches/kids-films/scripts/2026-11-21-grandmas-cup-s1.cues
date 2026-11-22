@@ -1,0 +1,33 @@
+# Cue sheet for KD-001. This is the file a human edits; the .scene file is
+# GENERATED from it by shared/tools/time-scene.py against the real audio.
+#
+#   shot TAB move TAB hold TAB cues
+#
+# A cue is an audio filename, or `~N` for N seconds of deliberate silence.
+# `hold` is the shot's minimum length - it is what carries a shot that has no
+# dialogue in it at all. A filename prefixed with `-` is heard, not captioned.
+#
+# RULE, learned the hard way: ONE LINE, ONE STILL, AND NO STILL OVER ~6 s.
+# The first timed cut put three lines on one image and held it for 15.4
+# seconds. The timing was right and it still looked broken, because a still
+# frame with a slow push on it reads as a shot for about five seconds and as a
+# stalled video after that. Splitting a long beat across stills costs ~5.7
+# minutes of generation each, which is the cheapest quality in this pipeline.
+#
+# The two silences are the only ones in the scene and both do work:
+#   ~0.9 before "I don't know" is the flinch - he is deciding.
+#   ~1.1 before "I dropped it" is him taking the lie back. The pause IS the
+#        beat; without it the line is only information.
+# Shot 4 holds 2.4 s on an empty table with no voice at all. That is the one
+# place silence belongs, and it is the shot built for it.
+shot1	in	2.4	01-noor.mp3
+shot2	right	2.0	02-noor.mp3
+shot3	in	2.4	03-samsam.mp3
+shot3b	in	2.4	04-samsam.mp3
+shot4	out	2.4	-
+shot5a	in	2.4	05-noor.mp3
+shot5	in	2.4	~0.9,06-samsam.mp3
+shot5c	in	2.4	~1.1,07-samsam.mp3
+shot6	out	2.4	08-noor.mp3
+shot7	still	2.4	09-noor.mp3
+shot8	down	3.0	10-samsam.mp3

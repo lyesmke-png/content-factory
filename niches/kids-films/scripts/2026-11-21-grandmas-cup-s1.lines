@@ -1,14 +1,21 @@
-# Dialogue for KD-001, one utterance per line: <speaker>TAB<vocalised text>.
-# Fully vocalised on purpose - an unvowelled Arabic word is ambiguous and the
-# engine will guess. Proper nouns end in sukoon with no tanwin.
-# 23 words in total, about 12 seconds spoken, against 41 seconds of video:
-# the rest is picture and deliberate silence, which is what the strongest
-# reference does when it gives a third of its runtime to one face.
-
-noor	هٰذَا كُوبُ جَدَّتِي!
-noor	سَأُحْضِرُ المَاءَ!
-samsam	أَزْرَقُ… جَمِيلٌ.
-noor	كُوبِي؟ أَيْنَ كُوبِي؟
-samsam	أَنَا… أَنَا أَسْقَطْتُهُ.
-noor	قُلْتَ الحَقِيقَةَ.
-samsam	وَمَاذَا نَفْعَلُ بِالقِطَعِ؟
+# Dialogue for KD-001, one utterance per line: <speaker>TAB<vocalised text>
+#
+# REWRITTEN after watching the first cut. The first version had seven lines and
+# went straight from Samsam's silence to his confession, which is the one beat
+# the scene cannot skip: the story is about how HARD the truth is, so the small
+# lie and the pause before taking it back are the scene, not decoration.
+# Lines 6 and 7 are that beat.
+#
+# Noor speaks from off-screen in shot 5. The camera stays on the face that
+# knows the answer - that is the script's own blocking rule, and it is why the
+# shot list does not need a reverse angle it cannot generate anyway.
+noor	هٰذَا كُوبُ جَدَّتِي. أَزْرَقُ مِثْلَ البَحْرْ.
+noor	سَأُحْضِرُ لَهُ مَاءً بَارِدًا!
+samsam	مَا أَجْمَلَهُ… أُرِيدُ أَنْ أَلْمِسَهُ فَقَطْ.
+samsam	لَمْسَةٌ وَاحِدَةٌ صَغِيرَةْ.
+noor	كُوبِي؟ أَيْنَ كُوبِي يَا سَمْسَمْ؟
+samsam	لَا… لَا أَعْرِفْ.
+samsam	أَنَا… أَنَا أَسْقَطْتُهُ. أَنَا آسِفْ.
+noor	كُنْتَ خَائِفًا، وَقُلْتَ الحَقِيقَةْ.
+noor	وَالحَقِيقَةُ أَجْمَلُ مِنَ الكُوبْ.
+samsam	وَمَاذَا نَفْعَلُ بِالقِطَعِ الآنْ؟

@@ -31,9 +31,16 @@ import edge_tts
 # adult voice into a child one, and they are per character so the two are
 # told apart by ear in the first second - the scripts have no narrator to say
 # who is speaking.
+# The rate was negative in the first version, on the theory that slower
+# Arabic reads the diacritics more clearly. Measured on the finished cut, it
+# was wrong twice over: one seven-word line took 4.85 s, which drags, and a
+# child does not speak slowly - the slowness was the main thing that made the
+# two voices sound like adults being pitched up. Samsam is the younger of the
+# two and stays a little slower than Noor, which is characterisation, not
+# clarity.
 VOICES = {
-    "noor":   dict(voice="ar-SA-ZariyahNeural", pitch="+35Hz", rate="-5%"),
-    "samsam": dict(voice="ar-EG-SalmaNeural",   pitch="+55Hz", rate="-10%"),
+    "noor":   dict(voice="ar-SA-ZariyahNeural", pitch="+35Hz", rate="+10%"),
+    "samsam": dict(voice="ar-EG-SalmaNeural",   pitch="+55Hz", rate="+4%"),
 }
 
 # Offered when the owner has not picked yet. Both children are small, so every
@@ -70,7 +77,7 @@ async def run(lines, out_dir, candidates):
         text = lines[0][1]
         for i, (voice, pitch) in enumerate(CANDIDATES, 1):
             f = out_dir / ("candidate-%d-%s-%s.mp3" % (i, voice, pitch))
-            await say(text, f, voice, pitch, "-5%")
+            await say(text, f, voice, pitch, "+8%")
             print("%d. %s %s  ->  %s" % (i, voice, pitch, f.name))
         print("\nSame line in every voice. Pick one per character and set "
               "VOICES in this file.")
