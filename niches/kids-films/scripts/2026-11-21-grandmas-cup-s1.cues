@@ -21,20 +21,28 @@
 # him while he talks himself into it, and his face is not shown twice in a
 # row. A reused still with a different move is a cut-in, not a repeat.
 #
+# The shot size after the slash is doing real work now. Holding a character
+# across shots with img2img returns the SAME pose in the SAME frame every
+# time - five identical cats is not better than five different ones, it is
+# just a different way of being unwatchable. So the variety comes from the
+# cut: the peak (shot5c, the confession) is the tightest frame in the scene
+# and the shots around it step back. That is ordinary film grammar, and here
+# it is also the only source of variety the pipeline has.
+#
 # The two silences are the only ones in the scene and both do work:
 #   ~0.9 before "I don't know" is the flinch - he is deciding.
 #   ~1.1 before "I dropped it" is him taking the lie back. The pause IS the
 #        beat; without it the line is only information.
 # Shot 4 holds 2.4 s on an empty table with no voice at all. That is the one
 # place silence belongs, and it is the shot built for it.
-shot1	in	2.4	01-noor.mp3
-shot2	right	2.0	02-noor.mp3
-shot3	in	2.4	03-samsam.mp3
-shot2b	in	2.4	04-samsam.mp3
-shot4	out	2.4	-
-shot5a	in	2.4	05-noor.mp3
-shot5	in	2.4	~0.9,06-samsam.mp3
-shot5c	in	2.4	~1.1,07-samsam.mp3
-shot6	out	2.4	08-noor.mp3
-shot7	still	2.4	09-noor.mp3
-shot8	down	3.0	10-samsam.mp3
+shot1	in/ms	2.4	01-noor.mp3
+shot2	right/ms	2.0	02-noor.mp3
+shot3	in/ms	2.4	03-samsam.mp3
+shot2b	in/cu	2.4	04-samsam.mp3
+shot4	out/ws	2.4	-
+shot5a	in/cu	2.4	05-noor.mp3
+shot5	in/cu	2.4	~0.9,06-samsam.mp3
+shot5c	in/ecu	2.4	~1.1,07-samsam.mp3
+shot6	out/cu	2.4	08-noor.mp3
+shot7	still/ms	2.4	09-noor.mp3
+shot8	down/ws	3.0	10-samsam.mp3
