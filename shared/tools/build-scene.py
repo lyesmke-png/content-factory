@@ -14,7 +14,7 @@ line in vocalised Arabic - all five children's references we measured are
 unreadable with the sound off, which is the gap this fills.
 
     python shared/tools/build-scene.py \
-        niches/kids-films/scripts/2026-11-21-grandmas-cup-s1.scene \
+        experiments/grandmas-cup/2026-11-21-grandmas-cup-s1.scene \
         --stills produced/stills/kd001 --audio produced/audio/kd001 \
         --out produced/kd001.mp4
 

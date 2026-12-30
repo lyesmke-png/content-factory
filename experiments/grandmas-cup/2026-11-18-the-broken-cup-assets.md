@@ -1,6 +1,6 @@
 # أصول — سمسم كسر الكوب — 2026-11-18
 
-- السكريبت: `niches/kids-films/scripts/2026-11-18-the-broken-cup.md`
+- السكريبت: `experiments/grandmas-cup/2026-11-18-the-broken-cup.md`
 - أداة التوليد: Heg — `gpt_image_2_6` (صور ثابتة 9:16)
 - **الحالة: لم تُولَّد — محجوبة على مستوى خطة الحساب**
 
