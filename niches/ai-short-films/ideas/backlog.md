@@ -15,7 +15,7 @@
 | AI-008 | البيت الذي يتذكّر | بيت ذكي يمنع صاحبه من الخروج؛ المدينة اختفت منذ سنوات | #pattern-visual-transformation | trends/2026-11-18 | 3 | 3 | 3 | new |
 | AI-009 | الراوي الذي لا يعرف النهاية | الرجل الرمادي: راوٍ يتوقّف فجأة والشخصية تنظر إلى الكاميرا — حلقة 1 من مسلسل مصغّر | #pattern-serialised-microdrama | trends/2026-11-18 | 5 | 4 | 5 | approved |
 | AI-010 | ثانية واحدة في حياة مليون شخص | لقطة متصلة بين وجوه في مدينة هائلة في الثانية نفسها | #pattern-silent-readable + #pattern-single-twist | trends/2026-11-18 | 3 | 4 | 2 | new |
-| AI-011 | رجل من ورق | موظف من ورق يُسخر منه، ثم يطوي نفسه إلى ما ينقذ الجميع | #injustice-then-justice + #impossible-character | trends/2026-12-30 | 5 | 3 | 5 | new |
+| AI-011 | رجل من ورق | موظف من ورق يُسخر منه، ثم يطوي نفسه إلى ما ينقذ الجميع | #injustice-then-justice + #impossible-character | trends/2026-12-30 | 5 | 3 | 5 | in-production |
 | AI-012 | عمود الإنارة الأخير | عمود قديم عليه علامة الإزالة يضيء وحده ليلة العاصفة | #injustice-then-justice | trends/2026-12-30 | 4 | 2 | 4 | new |
 
 ## أفكار المالك

@@ -1,0 +1,199 @@
+<!doctype html><meta charset="utf-8"><style>@font-face{font-family:Tj;src:url(./node_modules/@fontsource/tajawal/files/tajawal-arabic-700-normal.woff2)}</style><body style="margin:0;background:#000"><canvas id="o" width="1080" height="1920"></canvas><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as T from 'three';
+const W=720,H=1280,r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+r.setPixelRatio(1.5);r.setSize(W,H);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;document.body.append(r.domElement);
+const S=new T.Scene();S.background=new T.Color(0x0b0d10);
+const cam=new T.PerspectiveCamera(34,W/H,.1,60);
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const L=(a,b,t)=>a+(b-a)*t,cl=t=>Math.max(0,Math.min(1,t)),ss=(a,b,t)=>{t=cl((t-a)/(b-a));return t*t*(3-2*t)};
+function tex(amp,rx=1,ry=1){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='#808080';g.fillRect(0,0,512,512);
+ for(let i=0;i<9000;i++){const v=128+(rnd()-.5)*amp;g.strokeStyle=`rgba(${v},${v},${v},.5)`;g.beginPath();const x=rnd()*512,y=rnd()*512,a=rnd()*6.3,l=4+rnd()*14;g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}
+ const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);return t}
+const bump=tex(150),bump2=tex(150,3,6);
+const paper=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.93,bumpMap:bump,bumpScale:1.1,side:T.DoubleSide,flatShading:true,...o});
+const white=paper(0xf4efe4),red=paper(0xc4201c),ink=new T.MeshStandardMaterial({color:0x17181c,roughness:.8,side:T.DoubleSide});
+const elev=new T.Group(),office=new T.Group(),hall=new T.Group();S.add(elev,office,hall);let P=elev;
+const add=(g,m,p)=>{const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;(p||P).add(o);return o};
+// room
+const wall=paper(0x39505a,{bumpMap:bump2}),door=paper(0x8f9a98,{bumpMap:bump2}),trim=paper(0x26363d,{bumpMap:bump2});
+const B=(w,h,d,m,x,y,z,p)=>{const o=add(new T.BoxGeometry(w,h,d),m,p);o.position.set(x,y,z);return o};
+B(8,.1,8,paper(0x2a2f33,{bumpMap:bump2}),0,-.05,2);
+B(1.6,6,.2,wall,-2.0,3,-1);B(1.6,6,.2,wall,2.0,3,-1);B(6,2.4,.2,wall,0,4.5,-1);
+B(.1,3.35,.3,trim,-1.22,1.65,-.95);B(.1,3.35,.3,trim,1.22,1.65,-.95);B(2.54,.1,.3,trim,0,3.32,-.95);
+const wl=B(.1,6,8,wall,-2.1,3,2),wr=B(.1,6,8,wall,2.1,3,2);
+const mk=s=>{const g=new T.Group();P.add(g);B(1.17,3.27,.07,door,s*.585,1.635,0,g);for(const q of [.25,.5,.75])B(.012,3.1,.02,trim,s*1.17*q,1.635,.04,g);g.position.z=-1.02;return g};
+const dl=mk(-1),dr=mk(1);
+// floor indicator above the door: five paper lamps
+const lamps=[];for(let i=0;i<5;i++){const m=new T.MeshStandardMaterial({color:0x55483a,emissive:0xff8a2a,emissiveIntensity:0,roughness:1});const o=add(new T.CircleGeometry(.055,20),m);o.position.set((i-2)*.2,3.62,-.89);lamps.push(m)}
+// corridor
+const cor=new T.MeshBasicMaterial({color:0xffd59a});const back=new T.Mesh(new T.PlaneGeometry(6,6),cor);back.position.set(0,2,-7);P.add(back);
+B(5,.1,6,paper(0xd8a565),0,-.06,-4.2);
+P.add(new T.HemisphereLight(0xbfd4e6,0x2a2018,.55));
+const key=new T.SpotLight(0xfff0d8,70,14,.62,.7,2);key.position.set(.9,5.2,3.4);key.target.position.set(0,1.1,0);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0006;key.shadow.radius=5;P.add(key,key.target);
+const slit=new T.SpotLight(0xffc27a,0,16,.7,.5,1.4);slit.position.set(0,2.3,-5);slit.target.position.set(0,.8,2);slit.castShadow=true;slit.shadow.mapSize.set(2048,2048);slit.shadow.bias=-.0008;P.add(slit,slit.target);
+// deformable sheet
+function sheet(nx,ny,mat,p){const g=new T.PlaneGeometry(1,1,nx,ny);const m=add(g,mat,p);m.frustumCulled=false;m.uv0=g.attributes.uv.array.slice();m.map=f=>{const a=g.attributes.position,u=m.uv0;for(let i=0;i<a.count;i++){const v=f(u[i*2],u[i*2+1]);a.setXYZ(i,v[0],v[1],v[2])}a.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere()};return m}
+// man
+const man=new T.Group();S.add(man);
+const body=sheet(2,1,white,man),neck=new T.Group();man.add(neck);
+const head=sheet(2,2,white,neck);
+const eyeG=new T.CircleGeometry(.034,20),eyes=[-1,1].map(s=>{const o=add(eyeG,ink,neck);o.castShadow=false;return o});
+const brow=[-1,1].map(s=>{const o=add(new T.PlaneGeometry(.12,.02),ink,neck);o.castShadow=false;return o});
+const mouth=add(new T.PlaneGeometry(.13,.017,12,1),ink,neck);const mp=mouth.geometry.attributes.position.array.slice();const curve=c=>{const a=mouth.geometry.attributes.position;for(let i=0;i<a.count;i++){const x=mp[i*3]/.065;a.setY(i,mp[i*3+1]+c*(x*x-.5)*.04)}a.needsUpdate=true};mouth.castShadow=false;
+const tie=new T.Group();man.add(tie);{const s=new T.Shape([[0,.0],[.055,-.05],[.075,-.42],[0,-.52],[-.075,-.42],[-.055,-.05]].map(a=>new T.Vector2(...a)));add(new T.ShapeGeometry(s),red,tie);const k=new T.Shape([[-.05,.05],[.05,.05],[.03,-.03],[-.03,-.03]].map(a=>new T.Vector2(...a)));add(new T.ShapeGeometry(k),red,tie).position.z=.012}
+const arms=[-1,1].map(()=>sheet(1,8,white,man)),legs=[-1,1].map(()=>sheet(1,8,white,man));
+// strip between two points, pleated
+const cm=new T.MeshStandardMaterial({color:0x9b9486,side:T.DoubleSide});const cre=[-1,1].map(s=>{const o=add(new T.PlaneGeometry(.007,.62),cm,man);o.castShadow=false;return o});
+function strip(m,a,b,w,z,pl,wx=1){m.map((u,v)=>{const i=Math.round(v*8),x=L(a[0],b[0],v),y=L(a[1],b[1],v),q=(i%2?1:-1)*pl;const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return[x+(u-.5)*w*(-dy/l),y+(u-.5)*w*(dx/l),z+q]})}
+function poseMan(o){ // o: fold 0..1, look, brow, lean, y, bob, creased
+ const f1=ss(0,.4,o.fold),f2=ss(.25,.65,o.fold),f3=ss(.55,1,o.fold);
+ const leg=L(.78,.02,f2),by=leg;man.position.set(o.x||0,(o.y||0)+f2*.75,o.z||0);man.rotation.set(0,o.turn||0,o.lean||0);
+ const bw=L(.3,.36,f3),tw=L(.2,.36,f3),cr=L(.1,.0,f3)+(o.creased?.09:0);
+ body.map((u,v)=>{const s=(u-.5)*2;const w=L(bw,tw,v);return[s*w,by+v*.92,cr*(1-Math.abs(s))+(1-v)*.02]});
+ cre.forEach((e,i)=>{const s=i?1:-1;e.visible=!!o.creased;e.position.set(s*.14,by+.5,.125);e.rotation.set(-.05,s*.62,s*.38)});
+ tie.position.set(0,by+.86,cr+.03);tie.scale.set(1,1,1);
+ const hy=by+.92;neck.position.set(0,hy,cr*.6);neck.rotation.set(L(0,Math.PI*.985,f3)+(o.nod||0)*(1-f3),(o.look||0)*(1-f1),(o.tilt||0)*(1-f1));
+ const hs=.27,hz=L(.11,.012,f3);head.map((u,v)=>{const x=(u-.5)*2,y=v*2-1;const top=.88+.1*(1-Math.abs(x));return[x*hs*(y<0?L(.72,1,v*2):1),.03+v*.56*(y>0?top:1),hz*(1-Math.abs(x))]});
+ const ez=.075,k=1-f3;eyes.forEach((e,i)=>{const s=i?1:-1;e.position.set(s*.105+(o.ex||0),.31+(o.ey||0),hz*.62+.022);e.rotation.y=s*.38;e.scale.set(1,o.blink?.12:1,1);e.visible=k>.02});
+ brow.forEach((e,i)=>{const s=i?1:-1;e.position.set(s*.11,.405+(o.brow||0)*.03,hz*.6+.024);e.rotation.set(0,s*.38,s*(o.anger||0)*.35);e.visible=k>.02});
+ mouth.position.set(0,.17,hz*.98+.014);mouth.scale.x=o.mouth||1;curve(o.smile||0);mouth.visible=k>.02;
+ [0,1].forEach(i=>{const s=i?1:-1,sh=[s*.2,by+.84],sw=(o.arm||0)*s;const hand=[L(s*.43+sw,s*.05,f1),L(by+.2+(o.armUp||0),by+.5,f1)];const T0=i&&o.hr;strip(arms[i],sh,T0||hand,.1,L(.0,.05,f1),T0?(o.pleat||.016):L(.016,.004,f1))});
+ [0,1].forEach(i=>{const s=i?1:-1;strip(legs[i],[s*.13,by+.02],[s*.15,0],.13,0,L(.02,.05,f2)*(1-f3*.9))});
+}
+// plane : sheet folding into a dart
+const pl=new T.Group();S.add(pl);const hw=.5,Ht=1.3,cut=.5,kx=.13;
+const fold2=(x,y,z,k)=>{const s=Math.sign(x)||1,a=Math.abs(x);const A=k*1.42;if(a<=kx)return[s*a*Math.cos(A),y,-a*Math.sin(A)+z*Math.cos(A)];const B0=-A+k*1.36+ -0;const bx=kx*Math.cos(A),bz=-kx*Math.sin(A),d=a-kx;return[s*(bx+d*Math.cos(B0)),y,bz+d*Math.sin(B0)+z]};
+let k1=0,k2=0;
+const halves=[-1,1].map(s=>sheet(20,1,white,pl)),flaps=[-1,1].map(s=>sheet(20,20,white,pl));
+const ptie=add(new T.ShapeGeometry(new T.Shape([[-.05,.05],[.05,.05],[.055,-.05],[.075,-.42],[0,-.52],[-.075,-.42],[-.055,-.05]].map(a=>new T.Vector2(...a)))),red,pl);
+function posePlane(){halves.forEach((m,i)=>{const s=i?1:-1;m.map((u,v)=>{const a=u*hw,top=Ht-a*(cut/hw);return fold2(s*Math.max(a,1e-5),v*top-.65,0,k2)})});
+ flaps.forEach((m,i)=>{const s=i?1:-1;const n=new T.Vector3(1,-1,0).normalize();m.map((u,v)=>{let a=u*hw,y=Ht-a*(cut/hw)*(1-v);const p=new T.Vector3(a,y-Ht,0).applyAxisAngle(n,-Math.PI*.985*k1);return fold2(s*Math.max(p.x,1e-5),p.y+Ht-.65,Math.abs(p.z)+.006,k2)})});
+ ptie.position.set(0,L(.6,.3,k1),.02*(1-k2)+.014);ptie.scale.set(L(1.3,.3,Math.max(k1*.5,k2)),L(1.3,.75,k1),1)}
+// colleagues: one builder, so everybody is the same model in every shot
+const limbG=new T.CylinderGeometry(1,1,1,7);
+const limb=(m,a,b,w)=>{const A=new T.Vector3(...a),B2=new T.Vector3(...b),d=B2.clone().sub(A);m.position.copy(A).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.clone().normalize());m.scale.set(w,d.length(),w)};
+function person({skin,hair,shirt,pants,long,coat}){const g=new T.Group(),hd=new T.Group();g.add(hd);const sk=paper(skin),hr=paper(hair),st=paper(shirt),pt=paper(pants);
+ const torso=add(new T.CylinderGeometry(coat?.29:.27,coat?.36:.23,coat?1.15:.72,8),st,g);torso.scale.z=.62;torso.position.y=coat?1.1:1.3;
+ const lg=[-1,1].map(q=>{const m=add(limbG,pt,g);limb(m,[q*.11,1,0],[q*.12,0,0],.085);return m});
+ const nk=add(new T.CylinderGeometry(.075,.09,.2,7),sk,g);nk.position.y=1.72;
+ hd.position.y=1.98;const h=add(new T.IcosahedronGeometry(.23,2),sk,hd);h.scale.set(.88,1.1,.92);
+ const cap=add(new T.SphereGeometry(.25,9,6,0,6.3,0,1.75),hr,hd);cap.scale.set(.96,1.05,1);cap.position.set(0,.055,-.035);cap.rotation.x=-.42;
+ if(long){const l=add(new T.CylinderGeometry(.22,.25,.42,9,1,true,1.15,Math.PI*2-2.3),hr,hd);l.position.set(0,-.13,-.02)}
+ const nose=add(new T.ConeGeometry(.032,.09,4),sk,hd);nose.position.set(0,-.02,.225);nose.rotation.x=.5;
+ const F=(geo,x,y,z)=>{const o=add(geo,ink,hd);o.castShadow=false;o.position.set(x,y,z);return o};
+ const ey=[-1,1].map(q=>{const o=F(new T.CircleGeometry(.021,14),q*.075,.035,.212);o.rotation.y=q*.3;return o});
+ const bw=[-1,1].map(q=>{const o=F(new T.PlaneGeometry(.075,.016),q*.075,.1,.212);o.rotation.y=q*.3;return o});
+ const mo=F(new T.CircleGeometry(.05,18),0,-.115,.208);
+ const am=[-1,1].map(()=>add(limbG,st,g)),fo=[-1,1].map(()=>add(limbG,st,g)),ha=[-1,1].map(()=>add(new T.IcosahedronGeometry(.06,1),sk,g));
+ g.pose=o=>{g.position.set(o.x||0,o.y||0,o.z||0);g.rotation.set(0,o.turn||0,o.lean||0);hd.rotation.set(o.nod||0,o.headTurn||0,o.tilt||0);
+  const sq=o.squint?.3:1;ey.forEach((e,i)=>{e.scale.set(1,o.blink?.12:sq*(o.wide?1.35:1),1);e.position.x=(i?1:-1)*.075+(o.ex||0)});
+  bw.forEach((e,i)=>{e.position.y=.1+(o.brow||0)*.035;e.rotation.z=(i?1:-1)*(o.sad||0)*-.35});
+  mo.scale.set(o.mw||1,o.mo||.14,1);
+  [0,1].forEach(i=>{const q=i?1:-1,sh=[q*.29,1.58,0],hn=(i?o.hr:o.hl)||[q*.34,.98,.06],el=[(sh[0]+hn[0])/2+q*.07,(sh[1]+hn[1])/2-.05,(sh[2]+hn[2])/2-.04];limb(am[i],sh,el,.07);limb(fo[i],el,hn,.055);ha[i].position.set(...hn)});
+  const wk=o.walk||0;lg.forEach((m,i)=>{const q=i?1:-1;limb(m,[q*.11,1,0],[q*.12,Math.max(0,wk*q)*.12,wk*q*.28],.085)})};
+ g.pose({});return g}
+const LAYLA={skin:0xc99a78,hair:0x2b2622,shirt:0x3f6b82,pants:0x2b3440,long:1},SAMI={skin:0xa8775a,hair:0x6b3f26,shirt:0x8a5a3c,pants:0x33302c},GREY={skin:0xb79a86,hair:0x55565a,shirt:0x6d7074,pants:0x3a3c40,coat:1};
+const mates=[LAYLA,SAMI].map(c=>{const g=person(c);elev.add(g);return g});
+const rim=new T.PointLight(0xcfe0ff,7,5,1.6);rim.position.set(0,2.6,4.6);elev.add(rim);const fill=new T.PointLight(0xffe2bd,0,8,1.6);fill.position.set(.5,2.4,.4);elev.add(fill);
+const elevFrame=t=>{ // seconds
+ const open=ss(8.7,9.9,t),gap=.035+open*1.12;dl.position.x=-gap;dr.position.x=gap;
+ fill.intensity=9*open;slit.intensity=L(26,210,open);r.toneMappingExposure=L(1.05,1.0,open);key.intensity=70*(1+(t>1.5&&t<2.4&&Math.floor(t*12)%3!=1?-.75:t>=1.5&&t<8.7?-.3:0));
+ lamps.forEach((m,i)=>m.emissiveIntensity=t<.9?(i==4?2:0):t<1.5?(i==3?2:0):t<8.4?((i==2||i==3)&&Math.floor(t*4)%2?2.2:0):(i==3?2.4:0));
+ const laugh=1-ss(1.45,1.6,t);const scared=ss(1.5,1.9,t);mates.forEach((g,i)=>{const w=Math.sin(t*17+i*4)*laugh;g.pose({x:[-.56,.6][i],y:-1.12+Math.abs(w)*.035,z:[2.5,2.7][i],turn:Math.PI+[-.55,.6][i]*(1-scared*.75),headTurn:L(0,[-.7,.7][i],scared*(1-ss(2.6,3,t))),lean:w*.04})});
+ const isMan=t<5.0,back2=t>=8.9;
+ man.visible=isMan||back2;pl.visible=(t>=5.0&&t<8.05);
+ if(isMan){const shy=1-ss(2.3,2.8,t);poseMan({fold:ss(3.7,5.0,t),z:0,look:L(0,-.75,ss(1.1,1.4,t))*(1-ss(2.2,2.6,t))+Math.sin(t*2)*.03,nod:.16*shy*(1-ss(1.0,1.3,t)),tilt:.09*shy,ex:-.02*ss(1.1,1.4,t)*(1-ss(2.2,2.6,t)),ey:-.012*shy,brow:L(.4,-.5,ss(2.5,2.9,t)),anger:L(-1,.8,ss(2.5,2.9,t)),smile:L(-.8,0,ss(2.5,2.9,t)),mouth:L(.6,1.1,ss(2.6,2.9,t)),arm:-.06*shy,armUp:.05*shy,lean:Math.sin(t*3)*.012*shy,blink:(t>.75&&t<.9)||(t>3.1&&t<3.25)})}
+ else if(back2)poseMan({fold:0,z:-2.6,y:0,creased:1,smile:ss(10.0,10.4,t)*1.0,look:0,nod:0,brow:.5,anger:-.1,mouth:1.35,armUp:.02,arm:.02,blink:t>10.7&&t<10.85,tilt:.05*ss(10,10.4,t)});
+ if(pl.visible){k1=ss(5.15,5.85,t);k2=ss(5.85,6.6,t);posePlane();
+  const g=ss(6.4,7.1,t),f=cl((t-7.35)/.7),ff=f*f;
+  pl.position.set(0,L(1.25,1.45,ss(5,5.6,t))+Math.sin(t*5)*.02*g+Math.sin(cl((t-7.05)/.3)*3.14)*.03,L(.06,.75,g)+Math.sin(cl((t-7.0)/.35)*3.14)*.22-ff*5.2);
+  pl.rotation.set(-1.45*g,0,0);pl.rotation.order='YXZ';const roll=ss(7.15,7.5,t)*Math.PI/2;const sh=ss(6.5,6.9,t)*(1-ss(7.05,7.4,t));pl.rotation.set(L(0,-1.5,g)+sh*.5,0,0);pl.rotateZ(sh*.75);pl.rotateY(roll+sh*.35);pl.position.x=sh*.25+roll*.04;pl.scale.setScalar(L(.74,.86,ss(5,5.4,t))-.2*g-.25*ff)}
+ const push=ss(0,8,t);cam.position.set(Math.sin(t*.4)*.03,L(1.75,1.62,push),L(6.2,5.7,push)-ss(9.2,11.6,t)*.7);cam.lookAt(0,L(1.36,1.42,push)-ss(9.2,11.6,t)*.2,0);
+
+ const jo=t>1.5&&t<2.1?(2.1-t)*.16*(Math.floor(t*12)%2?1:-1):0;cam.position.y+=jo;cam.rotation.z+=jo*.4};
+const HL=(p,h)=>p.add(new T.HemisphereLight(0xcfdce6,0x3a2a1c,h));
+const spot=(p,c,i,a,b,ang=.6)=>{const l=new T.SpotLight(c,i,18,ang,.7,2);l.position.set(...a);l.target.position.set(...b);l.castShadow=true;l.shadow.mapSize.set(2048,2048);l.shadow.bias=-.0006;l.shadow.radius=5;p.add(l,l.target);return l};
+// ---------- office
+P=office;
+B(9,.1,9,paper(0x4a4038,{bumpMap:bump2}),0,-.05,0);B(9,5,.1,paper(0x3f5a60,{bumpMap:bump2}),0,2.5,-3.6);
+const sky=new T.Mesh(new T.PlaneGeometry(1.5,1.5),new T.MeshBasicMaterial({color:0xe9a765}));sky.position.set(.0,3.0,-3.54);office.add(sky);
+const fr=paper(0x26363d);B(.07,1.6,.08,fr,0,3,-3.5);B(1.6,.07,.08,fr,0,3,-3.5);for(const q of[-.78,.78]){B(.08,1.64,.1,fr,q,3,-3.5);B(1.64,.08,.1,fr,0,3+q,-3.5)}
+// skyline cut-outs
+[[-.55,.5],[-.25,.8],[.1,.42],[.35,.68],[.6,.35]].forEach(([x,h])=>B(.24,h,.01,paper(0x6b4a45),x,2.27+h/2,-3.53));
+const wood=paper(0x8b5e3c,{bumpMap:bump2}),wd=paper(0x6a452c,{bumpMap:bump2});
+B(2.5,.07,1.05,wood,0,1.02,.25);B(2.4,.95,.05,wd,0,.5,.7);
+for(const q of[-1,1]){B(1.2,.07,.6,wood,q*1.05,1.02,-1.55);B(1.2,.95,.05,wd,q*1.05,.5,-1.3)}
+const stackM=[0xe9e2d2,0xd9cfb8,0xf2ecdf].map(c=>paper(c));for(let i=0;i<9;i++){const o=B(.42,.022,.32,stackM[i%3],-.72,1.07+i*.024,.2);o.rotation.y=(rnd()-.5)*.3}
+HL(office,.75);spot(office,0xfff0d8,85,[1.3,5.2,3.6],[0,1.2,-.4],.7);const ol=new T.PointLight(0xffb878,8,7,1.7);ol.position.set(0,3,-2.4);office.add(ol);
+const cup=new T.Group();office.add(cup);{const c=paper(0xd9b24a);const b=add(new T.CylinderGeometry(.095,.075,.2,14,1,true),c,cup);b.position.y=.1;const d=add(new T.CircleGeometry(.075,14),c,cup);d.rotation.x=-1.57;d.position.y=.01;const h=add(new T.TorusGeometry(.05,.014,6,12),c,cup);h.position.set(.115,.1,0)}
+const cofM=new T.MeshStandardMaterial({color:0x3a1c0c,roughness:.18});const cofIn=add(new T.CircleGeometry(.088,14),cofM,cup);cofIn.rotation.x=-1.57;cofIn.position.y=.165;
+const pud=(()=>{const s=new T.Shape();for(let i=0;i<=40;i++){const a=i/40*Math.PI*2,q=1+.16*Math.sin(a*3+1)+.1*Math.sin(a*5);i?s.lineTo(Math.cos(a)*q,Math.sin(a)*q*.62):s.moveTo(Math.cos(a)*q,Math.sin(a)*q*.62)}const m=add(new T.ShapeGeometry(s),cofM,office);m.rotation.x=-1.57;m.castShadow=false;return m})();
+const drips=[.02,.16,.27].map(x=>{const m=add(new T.CylinderGeometry(.012,.017,1,7),cofM,office);m.x=x;return m});
+const drop=add(new T.SphereGeometry(.028,10,8),new T.MeshStandardMaterial({color:0x9fd0ea,roughness:.1,emissive:0x2a5570}),office);drop.scale.y=1.5;
+const wet=add(new T.CircleGeometry(.07,18),new T.MeshStandardMaterial({color:0x4d3422,roughness:.12}),office);wet.rotation.x=-1.57;wet.position.set(-.08,1.063,.5);wet.castShadow=false;
+const ola=person(LAYLA),osa=person(SAMI),ogr=person(GREY);office.add(ola,osa,ogr);
+function officeA(t){pud.visible=true;wet.visible=drop.visible=false;
+ const tip=ss(-.25,.35,t);cup.position.set(.5+tip*.02,1.057+Math.sin(tip*1.57)*.07,.35);cup.rotation.set(0,0,tip*1.62);cofIn.visible=tip<.6;
+ const sp=ss(.12,1.5,t);pud.scale.setScalar(Math.max(.001,.4*Math.sqrt(sp)));pud.position.set(L(.36,.12,sp),1.06,.42);
+ drips.forEach((d,i)=>{const h=ss(.9+i*.25,2.2+i*.3,t)*(.5-i*.1);d.visible=h>.01;d.scale.y=h;d.position.set(d.x,1.055-h/2,.785)});
+ const la=ss(.55,.9,t),w=q=>Math.sin(t*17+q)*la;
+ ola.pose({x:-.7,z:-1.95,turn:.25,y:.16+Math.abs(w(0))*.03,nod:-.12*la+w(0)*.05,squint:la>.4,mo:L(.14,.95,la)*(1-.25*Math.abs(w(2))),mw:1.15,brow:la,hr:[.12,L(1.1,1.42,la),.27]});
+ osa.pose({x:.72,z:-1.95,turn:-.3,y:.16+Math.abs(w(1.4))*.03,nod:-.16*la+w(1)*.05,squint:la>.4,mo:L(.14,1.05,la)*(1-.25*Math.abs(w(3))),mw:1.25,brow:la,hl:[-.55,L(1.0,1.5,la),.35]});
+ ogr.pose({x:-1.12,z:-3.15,turn:.4});
+ const j=ss(.1,.4,t),sad=ss(1.9,2.6,t);
+ poseMan({fold:0,z:L(-.42,-.62,j),y:Math.sin(cl((t-.1)/.45)*Math.PI)*.2,x:-.05,armUp:L(.1,.62,j)-sad*.42,arm:L(0,.1,j)-sad*.12,brow:L(.2,1,j)-sad*.8,anger:-.9*j-.2*sad,smile:-.9*sad,mouth:L(.6,.95,j)-.2*sad,nod:L(.05,.16,j)+.16*sad,look:.12*j+L(0,-.55,ss(2.9,3.3,t))*(1-ss(4.0,4.4,t))+L(0,.5,ss(4.0,4.4,t))*(1-ss(5,5.4,t)),tilt:.07*sad,lean:-.05*j*(1-sad),blink:(t>2.6&&t<2.76)||(t>5.2&&t<5.4)});
+ const c=ss(1.6,5.6,t);cam.position.set(L(.12,0,c),L(2.45,2.2,c),L(6.3,5.3,c));cam.lookAt(L(.05,0,c),L(1.72,1.8,c),-.3);r.toneMappingExposure=1.05}
+function officeZ(t){ // t from 0
+ pud.visible=false;drips.forEach(d=>d.visible=false);cup.rotation.set(0,0,0);cofIn.visible=true;
+ const mv=ss(1.1,2.1,t),cx=L(.2,.62,mv),gr=ss(.4,.95,t),go=ss(2.3,2.8,t);cup.position.set(cx,1.057+Math.sin(mv*3.14)*.05,.3);
+ const px=.86,pz=-.25,tn=-.35;const lc=(x,y,z)=>{const a=x-px,b=z-pz;return[a*Math.cos(-tn)+b*Math.sin(-tn),y,-a*Math.sin(-tn)+b*Math.cos(-tn)]};
+ const hc=lc(cx+.1,1.17,.3),re=[-.34,.98,.06],k=gr*(1-go);
+ ola.pose({x:px,z:pz,turn:tn,hl:re.map((v,i)=>L(v,hc[i],k)),headTurn:L(-.25,-.5,ss(2.2,2.6,t)),nod:.22*(1-ss(2.1,2.5,t)),mo:.13,mw:L(.8,1.2,ss(2.4,2.9,t)),brow:.5,sad:.5*(1-ss(2.4,2.9,t)),blink:t>3.2&&t<3.35});
+ osa.pose({x:-.72,z:-2.05,turn:.3,nod:L(.25,0,ss(1,1.6,t)),brow:.4,mw:.9});ogr.pose({x:-1.12,z:-3.15,turn:.4});
+ const sm=ss(2.6,3.2,t),up=ss(4.75,5.0,t);
+ poseMan({fold:0,creased:1,z:-.5,x:-.18,armUp:.1,brow:L(.2,.7,sm)+up*.3,anger:L(-.4,-.1,sm),smile:L(0,1.1,sm)*(1-up),mouth:L(.8,1.3,sm)-up*.6,nod:.2*ss(.9,1.3,t)*(1-ss(2.1,2.5,t))-.22*up+.3*ss(4.05,4.2,t)*(1-up),look:L(0,.5,ss(.7,1.1,t))*(1-ss(3.3,3.7,t)),tilt:.07*sm*(1-up),blink:t>3.5&&t<3.66});
+ const D=(a)=>{const f=(t-a)/.3;return f>=0&&f<1?f:-1},f=Math.max(D(3.75),D(5.3),D(6.0));drop.visible=f>=0;drop.position.set(-.08,L(3.4,1.08,Math.max(0,f)**1.6),.5);
+ const wn=ss(4.03,4.15,t)*.6+ss(5.58,5.7,t)*.7+ss(6.28,6.4,t)*.8;wet.visible=wn>.01;wet.scale.set(Math.max(.01,wn),Math.max(.01,wn*.8),1);
+ const c=ss(0,6,t);cam.position.set(L(.16,.03,c),L(2.3,2.2,c),L(5.9,5.3,c));cam.lookAt(L(.14,.02,c),1.7,-.3);r.toneMappingExposure=1.05}
+// ---------- corridor outside the lift
+P=hall;
+{const w=paper(0x8a6a48,{bumpMap:bump2}),d2=paper(0xa6aca6,{bumpMap:bump2});B(9,.1,9,paper(0x7c4f34,{bumpMap:bump2}),0,-.05,3);B(2.6,6,.2,w,-2.52,3,0);B(2.6,6,.2,w,2.52,3,0);B(2.6,2.6,.2,w,0,4.6,0);
+ B(.1,3.35,.3,trim,-1.22,1.65,.02);B(.1,3.35,.3,trim,1.22,1.65,.02);B(2.54,.1,.3,trim,0,3.32,.02);
+ B(2.6,3.4,.1,paper(0x39505a),0,1.7,-2.4);B(.1,3.4,2.4,paper(0x33474f),-1.3,1.7,-1.25);B(.1,3.4,2.4,paper(0x33474f),1.3,1.7,-1.25);B(2.6,.1,2.4,paper(0x39505a),0,3.42,-1.25)}
+const hd=[-1,1].map(q=>{const g=new T.Group();hall.add(g);B(1.17,3.27,.07,paper(0x9aa39f,{bumpMap:bump2}),q*.585,1.635,0,g);for(const k of[.25,.5,.75])B(.012,3.1,.02,trim,q*1.17*k,1.635,.04,g);g.position.z=-.03;return g});
+B(.26,.5,.04,trim,1.52,1.6,.12);const btnM=new T.MeshStandardMaterial({color:0xb03020,emissive:0xff3010,emissiveIntensity:.7,roughness:.6});const btn=add(new T.CylinderGeometry(.065,.065,.05,18),btnM);btn.rotation.x=1.57;btn.position.set(1.52,1.62,.16);
+HL(hall,.7);spot(hall,0xffe6c0,90,[-.9,5.2,4.6],[.4,1.1,.3],.7);const inn=new T.PointLight(0xdfeaff,0,6,1.6);inn.position.set(0,2.9,-.7);hall.add(inn);
+const hla=person(LAYLA),hsa=person(SAMI),hgr=person(GREY);hall.add(hla,hsa,hgr);
+const setDoors=o=>{const g=.03+o*1.12;hd[0].position.x=-g;hd[1].position.x=g;inn.intensity=1.5+12*o};
+function hallA(t){ // plane arrives, man unfolds, presses the button. length 6.1
+ setDoors(0);[hla,hsa,hgr].forEach(g=>g.visible=false);r.toneMappingExposure=1.05;
+ const X=.62,isP=t<1.85;pl.visible=isP;man.visible=!isP;
+ if(isP){const f=cl(t/.95),g=1-ss(.85,1.25,t);k2=1-ss(1.05,1.45,t);k1=1-ss(1.4,1.85,t);posePlane();
+  pl.position.set(L(0,X,ss(.15,1.1,t)),L(1.5,1.3,f)+Math.sin(f*3.14)*.12,L(-.5,.95,1-(1-f)**1.6));pl.rotation.set(1.5*g,0,0);pl.rotateZ(-.25*Math.sin(f*3.14));pl.rotateY(-Math.PI/2*(1-ss(.2,.8,t))*g);pl.scale.setScalar(L(.6,.74,ss(.4,1.7,t)))}
+ else{const p1=ss(3.0,3.25,t)*(1-ss(3.75,3.95,t)),bend=ss(3.25,3.5,t)*(1-ss(3.75,3.95,t)),pt=ss(4.35,4.9,t),p2=ss(5.05,5.2,t),reach=Math.max(p1,p2);const by=.78;
+  const rest=[.43,by+.2],show=[.36,by+.74],tgt=[.8,by+.84],sh=ss(3.95,4.2,t);const base=[L(rest[0],show[0],sh),L(rest[1],show[1],sh)];
+  const hr=[L(base[0],tgt[0],reach)-bend*.12,L(base[1],tgt[1],reach)-bend*.14];
+  poseMan({fold:1-ss(1.85,2.6,t),creased:1,x:X+.06*p2,z:L(.95,.3,ss(2.5,3.0,t)),hr:t>2.55?hr:null,pleat:L(.016,.055,pt),look:L(0,.6,ss(2.6,2.9,t))*(1-.35*sh+.35*p2),nod:.2*sh*(1-p2),brow:L(.3,-.6,pt),anger:L(L(0,-.9,bend+sh*(1-pt)),.9,pt),smile:L(0,-.6,sh)*(1-pt),mouth:.9,lean:-.09*p2-.03*p1,blink:t>4.1&&t<4.25})}
+ const pressed=ss(5.15,5.25,t);btn.position.z=.16-.03*pressed;btnM.color.set(pressed>.5?0x2f9a4a:0xb03020);btnM.emissive.set(pressed>.5?0x30ff60:0xff3010);btnM.emissiveIntensity=pressed>.5?2:.7;
+ const c=ss(2.3,3.1,t);cam.position.set(L(.35,.92,c),L(1.7,1.75,c),L(7.4,5.0,c));cam.lookAt(L(.35,.92,c),L(1.45,1.62,c),.2)}
+function hallB(t){ // doors stand open, the colleagues see who opened. length 3
+ setDoors(1);[hla,hsa,hgr].forEach(g=>g.visible=true);btnM.color.set(0x2f9a4a);btnM.emissive.set(0x30ff60);btnM.emissiveIntensity=2;r.toneMappingExposure=1.05;
+ const st=ss(1.3,2.6,t),wk=Math.sin(t*9)*(t>1.3&&t<2.6?1:0),low=ss(1.0,1.5,t);
+ hla.pose({x:L(-.36,-.42,st),z:L(-.7,.75,st),turn:.12,wide:low<.5,brow:1-low*.4,sad:low*.9,mo:L(.6,.14,low),mw:.8,walk:wk,y:Math.abs(wk)*.02,nod:.12*low,headTurn:.35*low});
+ hsa.pose({x:.36,z:-.85,turn:-.05,wide:1,brow:1-.5*low,sad:low,mo:L(.75,.13,low),mw:.8,nod:.3*low,hr:[.3,L(1,1.5,low),L(.06,.24,low)]});
+ hgr.pose({x:0,z:-1.75});
+ poseMan({fold:0,creased:1,x:.86,z:1.2,turn:-2.75,armUp:.03});
+ cam.position.set(L(.22,.14,ss(0,3,t)),1.8,L(6.7,6.2,ss(0,3,t)));cam.lookAt(.18,1.5,0)}
+// ---------- cut list and captions
+const CUTS=[[0,6.2,'o',officeA],[6.2,14.05,'e',t=>elevFrame(t+.2)],[14.05,20.15,'h',hallA],[20.15,22.75,'e',t=>elevFrame(t+8.7)],[22.75,25.75,'h',hallB],[25.75,33,'o',officeZ]];
+window.DUR=33;
+const CAP=[[.0,2.9,'زَمِيلُنَا مِنْ وَرَقٍ.'],[3.2,6.0,'لَمْ يَأْخُذْهُ أَحَدٌ بِجِدِّيَّةٍ.'],[7.9,10.2,'إِلَى أَنْ عَلِقْنَا.'],[23.1,25.5,'لَمْ يَضْحَكْ أَحَدٌ.'],[30.8,33,'وَغَدًا؟']];
+const oc=document.getElementById('o'),og=oc.getContext('2d');r.domElement.style.display='none';
+function wrap(s,w){const o=[''];for(const q of s.split(' ')){const n=(o.at(-1)+' '+q).trim();og.measureText(n).width>w?o.push(q):o[o.length-1]=n}return o}
+window.frame=t=>{const c=CUTS.find(c=>t<c[1])||CUTS.at(-1);office.visible=c[2]=='o';elev.visible=c[2]=='e';hall.visible=c[2]=='h';man.visible=true;pl.visible=false;cam.rotation.z=0;c[3](t-c[0]);r.render(S,cam);
+ og.drawImage(r.domElement,0,0,1080,1920);
+ const k=CAP.find(k=>t>=k[0]&&t<k[1]);if(k){og.save();og.globalAlpha=k[0]==0?1:Math.min(1,(t-k[0])/.25+.2);og.font='700 76px Tj';og.textAlign='center';og.direction='rtl';og.lineJoin='round';og.lineWidth=16;og.strokeStyle='rgba(12,14,18,.85)';og.fillStyle='#fff6e2';wrap(k[2],860).forEach((l,i)=>{og.strokeText(l,540,330+i*118);og.fillText(l,540,330+i*118)});og.restore()}
+ if(t>32.7){og.fillStyle=`rgba(0,0,0,${(t-32.7)/.35})`;og.fillRect(0,0,1080,1920)}};
+window.ready=0;document.fonts.load('700 60px Tj','ورق').then(()=>window.ready=1);
+</script>
