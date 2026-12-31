@@ -12,7 +12,7 @@ Arabic without diacritics is ambiguous, and a wrong vowel changes the word.
 The marks are kept in the text handed to the engine.
 
     python shared/tools/make-voices.py \
-        niches/kids-films/scripts/2026-11-21-grandmas-cup-s1.lines \
+        experiments/grandmas-cup/2026-11-21-grandmas-cup-s1.lines \
         --out-dir produced/audio/kd001
 
     python shared/tools/make-voices.py <lines> --candidates   # voice audition

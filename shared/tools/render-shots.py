@@ -10,7 +10,7 @@ Start the server with shared/tools/start-comfyui.sh first; without its flags
 the run is killed by the OS memory guard before it generates anything.
 
     python shared/tools/render-shots.py \
-        niches/kids-films/scripts/2026-11-21-grandmas-cup-s1.shots \
+        experiments/grandmas-cup/2026-11-21-grandmas-cup-s1.shots \
         --prefix kd001
 
 The .shots file is one shot per line, "<prompt>TAB<colours to suppress>".

@@ -4,7 +4,7 @@
 > الملف القديم يبقى مرجعًا لما تغيّر ولماذا.
 
 - النيش: `kids-films` · التاريخ: 2026-11-21 · الـ slug: `grandmas-cup-s1`
-- المسلسل: `niches/kids-films/series/grandmas-cup.md` — **المشهد ١ من ٨**
+- المسلسل: `experiments/grandmas-cup/series.md` — **المشهد ١ من ٨**
 - المنصة الأساسية: YouTube Shorts (ونسخة لـ TikTok)
 - المدة المستهدفة: **41 ثانية** · **٨ لقطات، قطعة كل ~٥ ثوانٍ**
 - الحالة: جاهز للإنتاج
