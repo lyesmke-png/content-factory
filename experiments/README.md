@@ -6,6 +6,7 @@
 | التجربة | السؤال | النتيجة | ما تعلّمناه |
 |---|---|---|---|
 | [`grandmas-cup/`](grandmas-cup/README.md) | هل يصلح توليد الفيديو محليًا (بطاقة 4GB) لإنتاج فيلم أطفال؟ | لم تنجح | [`shared/tools/STACK_DECISION.md`](../shared/tools/STACK_DECISION.md) |
+| [`paper-man/`](paper-man/README.md) | هل يصلح الرسم بالبرمجة بديلًا مجانيًا؟ | بانتظار رأي المالك | [`shared/EXPERIMENT_LOG.md`](../shared/EXPERIMENT_LOG.md) |
 
 ## قاعدة
 التجربة لا تعود إلى `niches/` إلا بقرار صريح من المالك، وبسكريبت جديد يجتاز معيار الجودة.
